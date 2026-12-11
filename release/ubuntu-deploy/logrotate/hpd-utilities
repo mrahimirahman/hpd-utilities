@@ -1,5 +1,6 @@
 # systemd writes these with StandardOutput=append:, so copytruncate is safe
-# (the service never needs to reopen the file).
+# (the service never needs to reopen the file). The directory is root-owned
+# (install_runtime.sh) so rotating as root cannot be redirected via symlinks.
 /var/log/hpd-utilities/*.log {
     daily
     rotate 14
