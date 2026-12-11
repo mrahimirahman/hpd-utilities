@@ -5,3 +5,7 @@
 *.xlsx binary
 *.zip binary
 *.jar binary
+*.bat text eol=crlf
+# Files under deploy/ubuntu run on Linux; CRLF breaks bash ("set: pipefail\r") and systemd/nginx configs
+deploy/ubuntu/** text eol=lf
+*.sh text eol=lf

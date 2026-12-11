@@ -27,6 +27,7 @@ ln -sf /etc/nginx/sites-available/hpd-utilities.conf /etc/nginx/sites-enabled/hp
 rm -f /etc/nginx/sites-enabled/default
 
 install -m 644 "$BASE_DIR/systemd/hpd-utilities-backend.service" /etc/systemd/system/hpd-utilities-backend.service
+install -m 644 "$BASE_DIR/logrotate/hpd-utilities" /etc/logrotate.d/hpd-utilities
 
 systemctl daemon-reload
 nginx -t

@@ -6,3 +6,6 @@ frontend/dist/
 setupAPI.txt
 .playwright-mcp/
 .artifact-discharge/
+portable-package/
+server-package/
+server-package.zip

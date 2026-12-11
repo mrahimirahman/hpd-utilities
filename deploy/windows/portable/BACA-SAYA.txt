@@ -1,0 +1,47 @@
+=============================================
+  HPD UTILITIES - PANDUAN TEAM SUPPORT
+=============================================
+
+Folder ini mesti berada di:  C:\hpd-utilities\
+(Jangan letak dalam folder yang ada space atau tanda ' dalam nama)
+
+FAIL-FAIL
+---------
+  START-HPD.bat      Hidupkan sistem. Browser akan buka sendiri.
+  STOP-HPD.bat       Matikan sistem.
+  RESTART-HPD.bat    Stop + Start (guna bila sistem jem / lepas update).
+  STATUS-HPD.bat     Semak sistem hidup atau tidak + log terakhir.
+  BUKA-FIREWALL.bat  SEKALI SAHAJA masa pertama kali install
+                     (supaya PC lain boleh akses). Perlu Admin.
+
+  hpd-utilities-backend.env   Setting database. JANGAN ubah tanpa arahan developer.
+  logs\backend.log            Log sistem. Hantar fail ini kepada developer kalau ada masalah.
+
+CARA GUNA HARIAN
+----------------
+1. Double-click START-HPD.bat
+2. Tunggu sehingga keluar "SISTEM SEDIA" (30-60 saat)
+3. Tekan apa-apa key untuk tutup tetingkap hitam itu.
+   Sistem TERUS berjalan di belakang walaupun tetingkap ditutup.
+
+URL untuk user:  http://<IP PC ini>:8081
+(IP dipaparkan oleh START-HPD.bat dan STATUS-HPD.bat)
+
+PENTING
+-------
+- Kalau PC restart atau user log off, sistem akan mati.
+  Klik START-HPD.bat semula.
+- Jangan run START-HPD.bat dua kali serentak.
+
+MASALAH BIASA
+-------------
+  "Backend tak start dalam 3 minit"
+      -> Biasanya tak dapat sambung ke database. Semak network PC ke
+         server DB, kemudian RESTART-HPD.bat. Kalau masih gagal, hantar
+         logs\backend.log kepada developer.
+
+  PC lain tak boleh buka http://IP:8081 tapi PC ini boleh
+      -> Run BUKA-FIREWALL.bat (klik Yes bila diminta).
+
+  "Port 8080/8081 sedang digunakan"
+      -> Run STOP-HPD.bat dulu, kemudian START-HPD.bat.
