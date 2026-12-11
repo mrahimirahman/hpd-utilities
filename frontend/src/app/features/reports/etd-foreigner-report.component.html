@@ -1,0 +1,222 @@
+<section class="page">
+  <header class="page-header">
+    <div class="page-header__text">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <span>HPD</span>
+        <span class="material-symbols-outlined icon-sm">chevron_right</span>
+        <span>HPD Reports</span>
+        <span class="material-symbols-outlined icon-sm">chevron_right</span>
+        <span class="current">Data Warga Asing ETD (Zon Merah &amp; Kuning)</span>
+      </nav>
+      <div class="dama-title-row">
+        <span class="icon-tile"><span class="material-symbols-outlined">public</span></span>
+        <h1 class="page-title">Data Warga Asing ETD (Zon Merah &amp; Kuning)</h1>
+      </div>
+      <p class="page-subtitle">
+        Senarai Nama, MRN dan Diagnosis pesakit <strong>warga asing sahaja</strong> yang ditriaj ke <strong>Zon Merah</strong> dan <strong>Zon Kuning</strong> di ETD bagi tempoh dipilih.
+      </p>
+    </div>
+    <div class="page-actions no-print">
+      <button class="btn btn-secondary" type="button" (click)="downloadExcel()" [disabled]="isLoading() || isDownloading()">
+        <span class="material-symbols-outlined" [class.spin]="isDownloading()">{{ isDownloading() ? 'progress_activity' : 'table_view' }}</span>
+        {{ isDownloading() ? 'Downloading...' : 'Generate Excel' }}
+      </button>
+    </div>
+  </header>
+
+  <section class="card no-print">
+    <div class="card-header">
+      <h2 class="card-title">
+        <span class="material-symbols-outlined">tune</span>
+        Parameter Tapisan Rekod
+      </h2>
+    </div>
+    <div class="card-body dama-filters">
+      <label class="field">
+        <span class="field-label">From Date</span>
+        <span class="input-group">
+          <span class="material-symbols-outlined">calendar_today</span>
+          <input class="input" type="date" [(ngModel)]="fromDate">
+        </span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">To Date</span>
+        <span class="input-group">
+          <span class="material-symbols-outlined">event</span>
+          <input class="input" type="date" [(ngModel)]="toDate">
+        </span>
+      </label>
+
+      <div class="dama-actions">
+        <button class="btn btn-ghost" type="button" (click)="reset()" [disabled]="isLoading() || isDownloading()">
+          <span class="material-symbols-outlined">restart_alt</span>
+          Reset
+        </button>
+        <button class="btn btn-primary" type="button" (click)="generate()" [disabled]="isLoading() || isDownloading()">
+          <span class="material-symbols-outlined" [class.spin]="isLoading()">{{ isLoading() ? 'progress_activity' : 'sync' }}</span>
+          {{ isLoading() ? 'Generating...' : 'Generate' }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="alert alert-success" role="status" *ngIf="successMessage()">
+    <span class="material-symbols-outlined">check_circle</span>
+    <span>{{ successMessage() }}</span>
+  </div>
+  <div class="alert alert-error" role="alert" *ngIf="errorMessage()">
+    <span class="material-symbols-outlined">error</span>
+    <span>{{ errorMessage() }}</span>
+  </div>
+
+  <section class="stat-grid" *ngIf="reportData() as report">
+    <article class="stat-card">
+      <div class="stat-card__top">
+        <div>
+          <span class="label-caps">Total Rekod</span>
+          <div class="stat-value">{{ report.totalRecords }} <span class="stat-unit">Kes</span></div>
+        </div>
+        <span class="icon-tile"><span class="material-symbols-outlined">emergency</span></span>
+      </div>
+      <span class="stat-meta">Kedatangan ETD warga asing (Zon Merah &amp; Kuning)</span>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-card__top">
+        <div class="dama-min0">
+          <span class="label-caps">Negara Tertinggi</span>
+          <div class="stat-value dama-ellipsis" [title]="topNation()?.label ?? ''">{{ topNation()?.label ?? '—' }}</div>
+        </div>
+        <span class="icon-tile"><span class="material-symbols-outlined">flag</span></span>
+      </div>
+      <span class="stat-meta tnum" *ngIf="topNation() as nation">{{ nation.count }} kes ({{ nation.percent }}%)</span>
+      <span class="stat-meta" *ngIf="!topNation()">Tiada data</span>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-card__top">
+        <div>
+          <span class="label-caps">Tempoh</span>
+          <div class="stat-value dama-period tnum">{{ report.fromDate }} <span class="muted">→</span> {{ report.toDate }}</div>
+        </div>
+        <span class="icon-tile"><span class="material-symbols-outlined">date_range</span></span>
+      </div>
+      <span class="stat-meta">From – To</span>
+    </article>
+  </section>
+
+  <section class="dama-insights" *ngIf="previewRows().length > 0">
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">
+            <span class="material-symbols-outlined">bar_chart</span>
+            Taburan Mengikut Zon Triaj
+          </h2>
+          <p class="card-subtitle">Dikira daripada {{ previewRows().length }} rekod yang dipaparkan.</p>
+        </div>
+      </div>
+      <ol class="card-body dama-bars">
+        <li *ngFor="let item of triageBreakdown()">
+          <div class="dama-bar-label">
+            <span class="dama-ellipsis" [title]="item.label">{{ item.label }}</span>
+            <span class="tnum muted">{{ item.count }} kes · {{ item.percent }}%</span>
+          </div>
+          <div class="dama-bar-track"><div class="dama-bar-fill" [style.width.%]="item.percent"></div></div>
+        </li>
+      </ol>
+    </article>
+
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">
+            <span class="material-symbols-outlined">public</span>
+            Taburan Mengikut Negara
+          </h2>
+          <p class="card-subtitle">Kewarganegaraan pesakit.</p>
+        </div>
+      </div>
+      <ul class="card-body dama-wards">
+        <li *ngFor="let nation of nationBreakdown()">
+          <div class="dama-bar-label">
+            <span class="dama-ellipsis" [title]="nation.label">{{ nation.label }}</span>
+            <strong class="tnum">{{ nation.count }}</strong>
+          </div>
+          <div class="dama-bar-track"><div class="dama-bar-fill" [style.width.%]="nation.percent"></div></div>
+        </li>
+      </ul>
+    </article>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">
+          <span class="material-symbols-outlined">list_alt</span>
+          Preview Rekod
+          <span class="badge badge-brand tnum" *ngIf="reportData() as report">{{ report.totalRecords }} rekod</span>
+        </h2>
+        <p class="card-subtitle">Satu baris bagi setiap kedatangan ETD. Diagnosis berganda dipisahkan dengan ";".</p>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="isLoading() && previewRows().length === 0">
+      <span class="material-symbols-outlined spin">progress_activity</span>
+      <span>Generating...</span>
+    </div>
+
+    <div class="empty-state" *ngIf="!isLoading() && previewRows().length === 0 && !errorMessage()">
+      <span class="material-symbols-outlined">inbox</span>
+      <span>Tiada rekod dijumpai untuk tempoh dipilih.</span>
+    </div>
+
+    <ng-container *ngIf="previewRows().length > 0">
+      <div class="table-wrap dama-table">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th>Nama</th>
+              <th>MRN</th>
+              <th>Tarikh Kedatangan</th>
+              <th>Zon Triaj</th>
+              <th>Negara</th>
+              <th>Diagnosis</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of previewRows(); let i = index">
+              <td class="num muted">{{ i + 1 }}</td>
+              <td class="dama-name">{{ row.personName }}</td>
+              <td><span class="mono dama-mrn">{{ row.patientMrn }}</span></td>
+              <td class="nowrap">{{ row.encounterDate }}</td>
+              <td><span class="badge" [ngClass]="triageBadge(row.triageCode)">{{ row.triageName }}</span></td>
+              <td>{{ row.nationName }}</td>
+              <td class="dama-diagnosis">{{ row.diagnosis || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="dama-cards">
+        <li class="dama-card" *ngFor="let row of previewRows()">
+          <div class="dama-card__head">
+            <span class="badge badge-neutral">{{ row.nationName || '—' }}</span>
+            <span class="badge" [ngClass]="triageBadge(row.triageCode)">{{ row.triageName }}</span>
+          </div>
+          <div class="dama-card__name">{{ row.personName }}</div>
+          <div class="dama-card__meta">
+            <span class="mono dama-mrn">{{ row.patientMrn }}</span>
+            <span class="tnum">{{ row.encounterDate }}</span>
+          </div>
+          <div class="dama-card__diag">
+            <span class="label-caps">Diagnosis</span>
+            <span>{{ row.diagnosis || '—' }}</span>
+          </div>
+        </li>
+      </ul>
+    </ng-container>
+  </section>
+</section>
