@@ -4,7 +4,9 @@ This folder contains the deployment assets for Ubuntu server `10.29.59.55`.
 
 ## Target runtime
 - Frontend: Angular static files served by Nginx on port `8081`
-- Backend: Spring Boot JAR running as a systemd service
+- Backend: Spring Boot JAR running as a systemd service on `127.0.0.1:18080`
+  (port `8080` belongs to the HIS application on this server — do not use it)
+- Java: the server only has Java 8, so `build-release.ps1` compiles the backend for Java 8
 - Database: MySQL `his_kkm` on `10.29.59.55`
 
 ## Why port 8081
@@ -28,6 +30,7 @@ http://10.29.59.55:8081/
 - `scripts/deploy_frontend.sh`: deploy Angular build output to Nginx root
 - `scripts/deploy_backend.sh`: deploy Spring Boot JAR and env config
 - `scripts/restart_services.sh`: restart backend and Nginx
+- `logrotate/hpd-utilities`: daily rotation of `/var/log/hpd-utilities/*.log` (installed by `install_runtime.sh`)
 - `../windows/build-release.ps1`: build artifacts on the Windows machine
 
 ## End-to-end deployment flow
@@ -69,7 +72,7 @@ sudo bash deploy_backend.sh \
 ```bash
 sudo systemctl status hpd-utilities-backend
 sudo nginx -t
-curl http://127.0.0.1:8080/api/auth/session
+curl http://127.0.0.1:18080/api/auth/session
 curl http://127.0.0.1:8081
 ```
 

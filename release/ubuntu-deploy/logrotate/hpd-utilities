@@ -1,0 +1,13 @@
+# systemd writes these with StandardOutput=append:, so copytruncate is safe
+# (the service never needs to reopen the file).
+/var/log/hpd-utilities/*.log {
+    daily
+    rotate 14
+    maxsize 100M
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    su root root
+}
