@@ -9,6 +9,7 @@ import { ReportAuditLogComponent } from './features/reports/report-audit-log.com
 import { ReportsMenuComponent } from './features/reports/reports-menu.component';
 import { ReportPlaceholderComponent } from './features/reports/report-placeholder.component';
 import { DamaDiagnosisReportComponent } from './features/reports/dama-diagnosis-report.component';
+import { EtdForeignerReportComponent } from './features/reports/etd-foreigner-report.component';
 import { DischargeDateComponent } from './features/discharge-date/discharge-date.component';
 import { TicketReportComponent } from './features/tickets/ticket-report.component';
 
@@ -45,6 +46,10 @@ export const appRoutes: Routes = [
       {
         path: 'reports/dama-diagnosis',
         component: DamaDiagnosisReportComponent
+      },
+      {
+        path: 'reports/etd-foreigner',
+        component: EtdForeignerReportComponent
       },
       {
         path: 'reports/referral-emergency-psychiatry',

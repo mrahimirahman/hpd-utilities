@@ -2,12 +2,14 @@ package com.hospital.maintenance.web;
 
 import com.hospital.maintenance.domain.SystemUser;
 import com.hospital.maintenance.dto.DamaDiagnosisReportResponse;
+import com.hospital.maintenance.dto.EtdForeignerReportResponse;
 import com.hospital.maintenance.dto.InpatientReportResponse;
 import com.hospital.maintenance.dto.InpatientReportUpdateRequest;
 import com.hospital.maintenance.dto.ReportAuditLogEntry;
 import com.hospital.maintenance.dto.WardOption;
 import com.hospital.maintenance.service.AuthService;
 import com.hospital.maintenance.service.DamaDiagnosisReportService;
+import com.hospital.maintenance.service.EtdForeignerReportService;
 import com.hospital.maintenance.service.InpatientReportService;
 import com.hospital.maintenance.service.LocationLookupService;
 import org.springframework.http.HttpHeaders;
@@ -32,13 +34,16 @@ public class ReportController {
     private final LocationLookupService locationLookupService;
     private final InpatientReportService inpatientReportService;
     private final DamaDiagnosisReportService damaDiagnosisReportService;
+    private final EtdForeignerReportService etdForeignerReportService;
 
     public ReportController(LocationLookupService locationLookupService,
                             InpatientReportService inpatientReportService,
-                            DamaDiagnosisReportService damaDiagnosisReportService) {
+                            DamaDiagnosisReportService damaDiagnosisReportService,
+                            EtdForeignerReportService etdForeignerReportService) {
         this.locationLookupService = locationLookupService;
         this.inpatientReportService = inpatientReportService;
         this.damaDiagnosisReportService = damaDiagnosisReportService;
+        this.etdForeignerReportService = etdForeignerReportService;
     }
 
     @GetMapping("/wards")
@@ -122,6 +127,41 @@ public class ReportController {
         headers.set(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"");
         try {
             return new ResponseEntity<byte[]>(damaDiagnosisReportService.exportExcel(fromDate, toDate), headers, HttpStatus.OK);
+        } catch (IllegalArgumentException ex) {
+            return new ResponseEntity<byte[]>(HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @GetMapping("/etd-foreigner")
+    public ResponseEntity<EtdForeignerReportResponse> getEtdForeignerReport(@RequestParam("fromDate") String fromDate,
+                                                                            @RequestParam("toDate") String toDate,
+                                                                            HttpSession session) {
+        SystemUser user = (SystemUser) session.getAttribute(AuthService.SESSION_USER_KEY);
+        if (user == null) {
+            return new ResponseEntity<EtdForeignerReportResponse>(HttpStatus.UNAUTHORIZED);
+        }
+        try {
+            return ResponseEntity.ok(etdForeignerReportService.loadReport(fromDate, toDate));
+        } catch (IllegalArgumentException ex) {
+            return new ResponseEntity<EtdForeignerReportResponse>(HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @GetMapping("/etd-foreigner/export")
+    public ResponseEntity<byte[]> exportEtdForeignerReport(@RequestParam("fromDate") String fromDate,
+                                                           @RequestParam("toDate") String toDate,
+                                                           HttpSession session) {
+        SystemUser user = (SystemUser) session.getAttribute(AuthService.SESSION_USER_KEY);
+        if (user == null) {
+            return new ResponseEntity<byte[]>(HttpStatus.UNAUTHORIZED);
+        }
+
+        String fileName = "data-warga-asing-etd-" + fromDate + "-to-" + toDate + ".xls";
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.parseMediaType("application/vnd.ms-excel;charset=UTF-8"));
+        headers.set(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"");
+        try {
+            return new ResponseEntity<byte[]>(etdForeignerReportService.exportExcel(fromDate, toDate), headers, HttpStatus.OK);
         } catch (IllegalArgumentException ex) {
             return new ResponseEntity<byte[]>(HttpStatus.BAD_REQUEST);
         }

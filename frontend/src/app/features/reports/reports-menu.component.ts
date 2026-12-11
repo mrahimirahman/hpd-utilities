@@ -59,6 +59,15 @@ export class ReportsMenuComponent {
       category: 'Rekod Klinikal'
     },
     {
+      title: 'Data Warga Asing ETD (Zon Merah & Kuning)',
+      description: 'Nama, MRN dan diagnosis pesakit warga asing di Zon Merah dan Kuning ETD, dengan export Excel.',
+      route: '/reports/etd-foreigner',
+      status: 'Ready',
+      frequency: 'Permohonan baharu',
+      icon: 'public',
+      category: 'Unit ETD'
+    },
+    {
       title: 'Referral Jabatan Kecemasan ke Psikiatri',
       description: 'Menu awal untuk laporan tahunan referral dari Jabatan Kecemasan.',
       route: '/reports/referral-emergency-psychiatry',
